@@ -20,6 +20,14 @@ docker buildx build \
 echo "== 冒烟：pi --version =="
 docker run --rm "$IMG" pi --version
 
+echo "== 推 GHCR =="
+OWNER="${GITHUB_REPOSITORY%%/*}"
+REF="ghcr.io/${OWNER}/pi-docker"
+docker tag "$IMG" "${REF}:${PV}"
+docker tag "$IMG" "${REF}:latest"
+docker push "${REF}:${PV}"
+docker push "${REF}:latest"
+
 echo "== 导出并分卷 =="
 mkdir -p out
 docker save "$IMG" | zstd -19 -T0 -o out/pi-image.tar.zst
