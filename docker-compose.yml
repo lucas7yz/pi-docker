@@ -1,0 +1,47 @@
+# 用法：
+#   docker network create pi-net        # 只建一次
+#   cp .env.example .env                # 填 key 和 PI_WORKDIR
+#   docker compose up -d --build
+#   ./verify.sh
+#
+# 约束：
+#   - 不写 ports:，不把任何端口发布到宿主/LAN
+#   - 工作目录两侧同路径（这里 /workspace）
+#   - 凭据走环境变量或 pi-home 卷，不烘进镜像
+
+services:
+  pi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${PI_UID:-1000}
+        GID: ${PI_GID:-1000}
+        PI_VERSION: ${PI_VERSION:-1.6.0}
+    image: pi-sandbox:latest
+    container_name: pi
+    hostname: pi
+    networks:
+      - pi-net
+    volumes:
+      - ${PI_WORKDIR:-./work}:/workspace
+      - pi-home:/home/pi/.pi
+      - android-sdk:/opt/android-sdk
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+    # 构建阶段如果要走代理，在宿主 shell 里 export
+    #   DOCKER_BUILDKIT=1 HTTP_PROXY=... HTTPS_PROXY=...
+    # 或者临时 docker build --build-arg HTTP_PROXY=...
+
+volumes:
+  pi-home:
+  android-sdk:
+
+networks:
+  pi-net:
+    name: pi-net
