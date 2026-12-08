@@ -7,7 +7,7 @@
 set -euo pipefail
 
 PV="${PI_VERSION:-$(grep -oP 'ARG PI_VERSION=\K\S+' Dockerfile)}"
-TAG="v$(date +%Y.%m.%d)-${PV}"
+TAG="v$(date +%Y.%m.%d-%H%M)-${PV}"
 IMG="pi-image:${PV}"
 
 echo "== 构建 pi ${PV} =="
@@ -38,15 +38,21 @@ sha256sum pi-image.tar.zst.part-* > SHA256SUMS
 ls -lh
 
 echo "== 发布 ${TAG} =="
-gh release create "$TAG" \
-  --title "pi-image ${PV}" \
-  --notes "pi ${PV}，amd64。
+REL_NOTES="pi ${PV}，amd64。
 
 飞牛侧加载：
 \`\`\`
 cat pi-image.tar.zst.part-* | zstd -d | docker load
 \`\`\`
-校验：\`sha256sum -c SHA256SUMS\`" \
-  pi-image.tar.zst.part-* SHA256SUMS
+校验：\`sha256sum -c SHA256SUMS\`
+
+GHCR：\`ghcr.io/${OWNER}/pi-docker:${PV}\`（首次需把包设为 public 或先 docker login）"
+
+if gh release view "$TAG" >/dev/null 2>&1; then
+  gh release upload "$TAG" --clobber pi-image.tar.zst.part-* SHA256SUMS
+else
+  gh release create "$TAG" --title "pi-image ${PV}" --notes "$REL_NOTES" \
+    pi-image.tar.zst.part-* SHA256SUMS
+fi
 
 echo "== 完成 =="
