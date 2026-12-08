@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# 由 .github/workflows/build.yml 调用的构建脚本。
+# 放在普通文件里是为了让 workflow 保持最小（手机上也只粘十来行）。
+#
+# 依赖：GitHub Actions ubuntu-latest 自带的 docker / zstd / gh
+# 需要：permissions: contents: write（workflow 里已声明），GH_TOKEN 环境变量
+set -euo pipefail
+
+PV="${PI_VERSION:-$(grep -oP 'ARG PI_VERSION=\K\S+' Dockerfile)}"
+TAG="v$(date +%Y.%m.%d)-${PV}"
+IMG="pi-image:${PV}"
+
+echo "== 构建 pi ${PV} =="
+docker buildx build \
+  --platform linux/amd64 \
+  --build-arg "PI_VERSION=${PV}" \
+  --load \
+  -t "$IMG" .
+
+echo "== 冒烟：pi --version =="
+docker run --rm "$IMG" pi --version
+
+echo "== 导出并分卷 =="
+mkdir -p out
+docker save "$IMG" | zstd -19 -T0 -o out/pi-image.tar.zst
+cd out
+split -b 1900M -d -a 2 pi-image.tar.zst pi-image.tar.zst.part-
+rm -f pi-image.tar.zst
+sha256sum pi-image.tar.zst.part-* > SHA256SUMS
+ls -lh
+
+echo "== 发布 ${TAG} =="
+gh release create "$TAG" \
+  --title "pi-image ${PV}" \
+  --notes "pi ${PV}，amd64。
+
+飞牛侧加载：
+\`\`\`
+cat pi-image.tar.zst.part-* | zstd -d | docker load
+\`\`\`
+校验：\`sha256sum -c SHA256SUMS\`" \
+  pi-image.tar.zst.part-* SHA256SUMS
+
+echo "== 完成 =="
