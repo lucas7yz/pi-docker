@@ -28,6 +28,15 @@ docker tag "$IMG" "${REF}:latest"
 docker push "${REF}:${PV}"
 docker push "${REF}:latest"
 
+if [ -n "${DOCKERHUB_USERNAME:-}" ] && [ -n "${DOCKERHUB_TOKEN:-}" ]; then
+  echo "== 推 Docker Hub =="
+  DH="docker.io/${DOCKERHUB_USERNAME}/pi-docker"
+  docker tag "$IMG" "${DH}:${PV}"
+  docker tag "$IMG" "${DH}:latest"
+  docker push "${DH}:${PV}"
+  docker push "${DH}:latest"
+fi
+
 echo "== 导出并分卷 =="
 mkdir -p out
 docker save "$IMG" | zstd -19 -T0 -o out/pi-image.tar.zst
