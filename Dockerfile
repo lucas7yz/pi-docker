@@ -47,6 +47,8 @@ RUN userdel -r node 2>/dev/null || true; \
 
 # SDK 未安装，路径先留好；装上后无需改镜像
 ENV ANDROID_HOME=/opt/android-sdk
+# pi 的 prompt cache 保留期；不想要就设 0
+ENV PI_CACHE_RETENTION=7d
 ENV PATH=${PATH}:${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools
 
 USER pi
