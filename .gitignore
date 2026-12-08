@@ -1,0 +1,7 @@
+.env
+work/
+*.tar
+*.tar.gz
+*.tar.zst*
+*.sha256
+.DS_Store
