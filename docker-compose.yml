@@ -32,6 +32,12 @@ services:
       - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      # git 身份：pi 在里面 commit 时不配会报 "Please tell me who you are"
+      - GIT_AUTHOR_NAME=${PI_GIT_NAME:-pi}
+      - GIT_AUTHOR_EMAIL=${PI_GIT_EMAIL:-pi@localhost}
+      - GIT_COMMITTER_NAME=${PI_GIT_NAME:-pi}
+      - GIT_COMMITTER_EMAIL=${PI_GIT_EMAIL:-pi@localhost}
+      - PI_CACHE_RETENTION=${PI_CACHE_RETENTION:-7d}
     command: ["sleep", "infinity"]
     restart: unless-stopped
     # 构建阶段如果要走代理，在宿主 shell 里 export
