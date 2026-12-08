@@ -1,0 +1,14 @@
+# 这是给「手机上也只粘十来行」用的最小骨架：
+# 真正的构建逻辑在 ci/build-and-release.sh（普通文件，不受 workflow scope 限制）
+name: build
+on: [workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/build-and-release.sh
