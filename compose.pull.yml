@@ -1,0 +1,43 @@
+# 纯拉取模式：不构建，直接拉 GHCR / Docker Hub 上现成的镜像。
+#
+# 用法：
+#   cp .env.example .env          # 至少填 PI_WORKDIR 和一个模型 key
+#   docker compose -f compose.pull.yml up -d
+#   ./verify.sh
+#
+# 想钉死某一版（防 tag 被覆盖），把 image 改成：
+#   image: lucas7yz/pi-docker@sha256:062329334eb78fd2aba9716a245b3120534753097be7beedcb0f776a16248540
+#
+# GHCR 拉不动就把 image 换成 ghcr.io/lucas7yz/pi-docker:1.6.0
+
+services:
+  pi:
+    image: ${PI_IMAGE:-lucas7yz/pi-docker:1.6.0}
+    container_name: pi
+    hostname: pi
+    networks:
+      - pi-net
+    volumes:
+      - ${PI_WORKDIR:-./work}:/workspace
+      - pi-home:/home/pi/.pi
+      - android-sdk:/opt/android-sdk
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GIT_AUTHOR_NAME=${PI_GIT_NAME:-pi}
+      - GIT_AUTHOR_EMAIL=${PI_GIT_EMAIL:-pi@localhost}
+      - GIT_COMMITTER_NAME=${PI_GIT_NAME:-pi}
+      - GIT_COMMITTER_EMAIL=${PI_GIT_EMAIL:-pi@localhost}
+      - PI_CACHE_RETENTION=${PI_CACHE_RETENTION:-7d}
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+
+volumes:
+  pi-home:
+  android-sdk:
+
+networks:
+  pi-net:
+    name: pi-net
