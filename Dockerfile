@@ -15,7 +15,7 @@ FROM node:24-bookworm-slim
 
 ARG UID=1000
 ARG GID=1000
-ARG PI_VERSION=1.6.0
+ARG PI_VERSION=1.8.0
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8
