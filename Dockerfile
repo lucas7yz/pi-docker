@@ -27,6 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       bash ca-certificates git ripgrep fd-find findutils \
       curl wget jq unzip xz-utils less file procps \
       sudo gosu socat tmux \
+      python3 make g++ pkg-config \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
 
